@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Blockchain Scalability Analysis</title>
+
+    <style>
+    
+        :root {
+            --bg: #0b1020;
+            --card: #11182b;
+            --text: #e5ecff;
+            --muted: #9fb0d0;
+            --accent: #7aa2ff;
+            --good: #20c997;
+        }
+
+        /* ---------- GLOBAL ---------- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: radial-gradient(1200px 600px at 80% -20%, #1a2544 0%, #0b1020 55%);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        /* ---------- HEADER ---------- */
+        header {
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        /* ---------- CARD ---------- */
+        .card {
+            background: #0f1729;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #202b49;
+        }
+
+        /* ---------- BUTTON ---------- */
+        .btn {
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid #2a3965;
+            background: #0f1630;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            filter: brightness(1.2);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* ---------- METRIC CARDS ---------- */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .metric {
+            background: #0e152b;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #203055;
+        }
+
+        .metric.good {
+            border-color: var(--good);
+            box-shadow: 0 0 0 1px rgba(32, 201, 151, .14);
+        }
+
+        .metric h3 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .metric .label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(58, 182, 255, .12);
+            color: #8fd0ff;
+            margin-bottom: 12px;
+        }
+
+        .metric .value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .value-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: #9fb0d0;
+        }
+
+        .metric small {
+            color: var(--muted);
+            font-size: 13px;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .best-row {
+            background: rgba(32, 201, 151, .08);
+        }
+
+        .best-badge {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 2px 8px;
+            background: #14b8a6;
+            color: #fff;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 14px 0 0;
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.04);
+            color: var(--text);
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ---------- TABLE ---------- */
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px dashed #23335d;
+        }
+
+        /* ---------- SVG CHART ---------- */
+        .chart-box {
+            margin-top: 20px;
+            background: #0c142c;
+            border-radius: 12px;
+            height: 220px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- ---------- HEADER ---------- -->
+        <header>
+            <div class="title">Blockchain Scalability Analysis</div>
+        </header>
+
+        <!-- ---------- CARD ---------- -->
+        <section class="card">
+
+            <h2>Upload CSV File</h2>
+
+            <!-- FILE UPLOAD -->
+            <label class="btn" for="fileInput">Upload CSV</label>
+            <input type="file" id="fileInput" accept=".csv">
+
+            <p id="status">No file selected</p>
+            <p id="bestAlgo" style="margin:0.5rem 0 0; font-weight:600; color:#a5d8ff;"></p>
+
+            <!-- METRICS -->
+            <div id="metrics" class="metrics"></div>
+
+            <!-- CHART -->
+            <div class="chart-box">
+                <svg id="chart" width="100%" height="100%"></svg>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item"><span class="legend-swatch" style="background: blue"></span>RF TPS</div>
+                <div class="legend-item"><span class="legend-swatch" style="background: lime"></span>LSTM TPS</div>
+                <div class="legend-item"><span class="legend-swatch" style="background: orange"></span>GB TPS</div>
+            </div>
+
+            <!-- TABLE -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Avg TPS</th>
+                        <th>Peak TPS</th>
+                        <th>Avg Throughput</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+
+        </section>
+
+    </div>
+
+    <script>
+
+        const $ = (q) => document.querySelector(q);
+
+        function formatNumber(num) {
+            return isFinite(num) ? num.toFixed(2) : "-";
+        }
+
+        /* ---------- CSV PARSER ---------- */
+
+        function parseCSV(text) {
+
+            const lines = text.trim().split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+            if (lines.length <= 1) return [];
+
+            lines.shift(); // drop header row
+
+            return lines
+                .map(line => {
+                    const cols = line.split(",").map(col => col.trim());
+
+                    return {
+                        rf_tps: Number(cols[1]),
+                        rf_thr: Number(cols[2]),
+                        lstm_tps: Number(cols[3]),
+                        lstm_thr: Number(cols[4]),
+                        gb_tps: Number(cols[5]),
+                        gb_thr: Number(cols[6])
+                    };
+                })
+                .filter(row =>
+                    Number.isFinite(row.rf_tps) &&
+                    Number.isFinite(row.rf_thr) &&
+                    Number.isFinite(row.lstm_tps) &&
+                    Number.isFinite(row.lstm_thr) &&
+                    Number.isFinite(row.gb_tps) &&
+                    Number.isFinite(row.gb_thr)
+                );
+        }
+
+
+        function calculateStats(values) {
+            const avg = values.reduce((a, b) => a + b, 0) / values.length;
+            const max = Math.max(...values);
+
+            return { avg, max };
+        }
+
+
+        function renderSummary(data) {
+
+            const algorithms = [
+                {
+                    name: "Random Forest",
+                    tps: calculateStats(data.map(d => d.rf_tps)),
+                    thr: calculateStats(data.map(d => d.rf_thr))
+                },
+                {
+                    name: "LSTM",
+                    tps: calculateStats(data.map(d => d.lstm_tps)),
+                    thr: calculateStats(data.map(d => d.lstm_thr))
+                },
+                {
+                    name: "Gradient Boosting",
+                    tps: calculateStats(data.map(d => d.gb_tps)),
+                    thr: calculateStats(data.map(d => d.gb_thr))
+                }
+            ];
+
+            // FIND BEST
+            const best = algorithms.reduce((a, b) => a.tps.avg > b.tps.avg ? a : b);
+
+            /* ---------- METRICS ---------- */
+            const metricsDiv = $("#metrics");
+            metricsDiv.innerHTML = "";
+
+            algorithms.forEach(algo => {
+
+                const div = document.createElement("div");
+                div.className = "metric" + (algo === best ? " good" : "");
+
+                div.innerHTML = `
+                    <h3>${algo.name}${algo === best ? `<span class="label">TOP AVG TPS</span>` : ""}</h3>
+                    <div class="value"><span class="value-label">Avg TPS</span>${formatNumber(algo.tps.avg)}</div>
+                    <small>Peak TPS: ${formatNumber(algo.tps.max)} | Avg Throughput: ${formatNumber(algo.thr.avg)}</small>
+                `;
+
+                metricsDiv.appendChild(div);
+            });
+
+            $("#bestAlgo").innerText = `Best algorithm: ${best.name} — Avg TPS ${formatNumber(best.tps.avg)}`;
+
+            /* ---------- TABLE ---------- */
+            const table = $("#tableBody");
+            table.innerHTML = "";
+
+            algorithms.forEach(algo => {
+
+                const row = document.createElement("tr");
+                if (algo === best) row.className = "best-row";
+
+                row.innerHTML = `
+                    <td>${algo.name}${algo === best ? `<span class="best-badge">Best</span>` : ""}</td>
+                    <td>${formatNumber(algo.tps.avg)}</td>
+                    <td>${formatNumber(algo.tps.max)}</td>
+                    <td>${formatNumber(algo.thr.avg)}</td>
+                `;
+
+                table.appendChild(row);
+            });
+
+            drawChart(data);
+        }
+
+
+        function drawChart(data) {
+
+            const svg = $("#chart");
+            svg.innerHTML = "";
+
+            if (!data || data.length === 0) {
+                return;
+            }
+
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            const padding = 30;
+
+            const maxY = Math.max(...data.map(d =>
+                Math.max(d.rf_tps, d.lstm_tps, d.gb_tps)
+            ));
+
+            const pointCount = data.length;
+            const x = i => padding + (pointCount === 1 ? 0 : i * (width - 2 * padding) / (pointCount - 1));
+            const y = v => height - padding - (v / maxY) * (height - 2 * padding);
+
+            const axisX = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            axisX.setAttribute("x1", padding);
+            axisX.setAttribute("y1", height - padding);
+            axisX.setAttribute("x2", width - padding);
+            axisX.setAttribute("y2", height - padding);
+            axisX.setAttribute("stroke", "#4b5563");
+            axisX.setAttribute("stroke-width", "1");
+            svg.appendChild(axisX);
+
+            const axisY = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            axisY.setAttribute("x1", padding);
+            axisY.setAttribute("y1", padding);
+            axisY.setAttribute("x2", padding);
+            axisY.setAttribute("y2", height - padding);
+            axisY.setAttribute("stroke", "#4b5563");
+            axisY.setAttribute("stroke-width", "1");
+            svg.appendChild(axisY);
+
+            const series = ["rf_tps", "lstm_tps", "gb_tps"];
+
+            series.forEach((key, index) => {
+
+                let pathData = "";
+
+                data.forEach((row, i) => {
+                    pathData += (i === 0 ? "M" : "L") + x(i) + "," + y(row[key]);
+                });
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+                path.setAttribute("d", pathData);
+                path.setAttribute("stroke", ["blue", "lime", "orange"][index]);
+                path.setAttribute("stroke-width", "2");
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke-linecap", "round");
+                path.setAttribute("stroke-linejoin", "round");
+
+                svg.appendChild(path);
+            });
+        }
+
+
+        $("#fileInput").addEventListener("change", async (e) => {
+
+            const file = e.target.files[0];
+
+            if (!file) return;
+
+            const text = await file.text();
+            const data = parseCSV(text);
+
+            if (!data.length) {
+                $("#status").innerText = `Loaded: ${file.name} — no valid rows found.`;
+                $("#metrics").innerHTML = "";
+                $("#tableBody").innerHTML = "";
+                $("#chart").innerHTML = "";
+                return;
+            }
+
+            $("#status").innerText = `Loaded: ${file.name} (${data.length} rows)`;
+            renderSummary(data);
+        });
+
+    </script>
+
+</body>
+
+</html>
